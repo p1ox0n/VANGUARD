@@ -1,0 +1,30 @@
+collector:
+  interval_seconds: 5
+  database_path: vanguard.db
+  # name: SQL query run through osquery
+  queries:
+    processes: "SELECT pid, name, path, cmdline, uid, parent FROM processes;"
+    open_sockets: "SELECT pid, remote_address, remote_port, local_port, protocol FROM process_open_sockets WHERE remote_address != '' AND remote_address NOT IN ('127.0.0.1', '::1', '0.0.0.0');"
+    logged_in_users: "SELECT user, tty, host, time FROM logged_in_users;"
+    crontab: "SELECT event, minute, hour, command, path FROM crontab;"
+    systemd_units: "SELECT id, active_state, fragment_path FROM systemd_units WHERE fragment_path != '';"
+
+protected_folders:
+  - ~/security-lab
+
+# Used from the Beta onward
+detections:
+  mass_file_changes:
+    max_files: 30
+    window_seconds: 10
+    score: 40
+  new_startup_item:
+    score: 30
+  failed_logins:
+    max_failures: 5
+    score: 35
+  unusual_connections:
+    score: 25
+
+scoring:
+  alert_threshold: 60
